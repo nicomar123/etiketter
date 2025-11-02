@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8">
+  <title>Labbetikett Generator</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f4f4f4; display: flex; justify-content: center; align-items: flex-start; padding: 20px; min-height: 100vh; gap: 20px; }
+    .container, .history { background: white; padding: 20px 30px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+    .container { width: 380px; }
+    .history { flex: 1; max-height: 90vh; overflow-y: auto; }
+    h2, h3 { text-align: center; }
+    label { display: block; margin-top: 15px; font-weight: bold; }
+    input, select { width: 100%; padding: 8px; margin-top: 5px; border: 1px solid #ccc; border-radius: 4px; font-size: 16px; }
+    button {
+      margin-top: 20px; width: 100%; padding: 10px;
+      background: #7C2674; color: white; border: none;
+      border-radius: 4px; cursor: pointer; font-weight: bold;
+    }
+    button:hover { background: #5a1b56; }
+    button[type="submit"] { background: #FFB81C; color: black; }
+    button[type="submit"]:hover { background: #e6a600; }
+    .btn-yellow, #resetFormBtn {
+      background: #FFB81C; color: black;
+      border: none; font-weight: bold; border-radius: 4px;
+      box-shadow: none; transition: background 0.19s; letter-spacing: 0.01em;
+    }
+    .btn-yellow:hover, #resetFormBtn:hover { background: #e6a600; }
+    #logoutBtn { background: #7C2674; }
+    #logoutBtn:hover { background: #5a1b56; }
+    .etikett {
+      margin: 20px auto; padding: 15px; border: 2px solid black; border-radius: 8px;
+      background: #fff; font-size: 14px; width: 340px; height: 200px;
+      display: flex; flex-direction: column; justify-content: flex-start;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+    .etikett h3 { text-align: center; font-size: 18px; margin: 5px 0; border-bottom: 1px solid black; padding-bottom: 4px; }
+    .etikett p { margin: 4px 0; font-size: 13px; }
+    .etikett small { display: block; text-align: right; font-size: 11px; color: #555; margin-top: auto; }
+    .etikett.selected { border: 2px solid #0078d7; background: #e6f0ff; }
+    .btn-row { display: flex; gap: 10px; }
+    .btn-row button { flex: 1; }
+    .history .etikett { font-size: 12px; cursor: pointer; }
+    .history .etikett button {
+      margin-top: 10px; padding: 5px; font-size: 12px; width: auto;
+    }
+    .footer { margin-top: 30px; text-align: center; font-size: 12px; color: gray; }
+    #searchBox { width: 100%; padding: 8px; margin-bottom: 15px; border: 1px solid #aaa; border-radius: 4px; }
+    #loginBox {
+      position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+      background: rgba(0,0,0,0.5); display: flex; align-items: center;
+      justify-content: center; z-index: 1000;
+    }
+    #loginForm {
+      background: white; padding: 32px 24px 32px 24px; border-radius: 12px;
+      box-shadow: 0 4px 22px rgba(0,0,0,0.16); width: 370px; text-align: center;
+      display: flex; flex-direction: column;
+    }
+    #loginForm h3 { font-size: 1.5em; font-weight: bold; margin-bottom: 24px; margin-top: 0; }
+    #loginForm input[type="text"] {
+      font-size: 1.1em; margin-bottom: 24px; padding: 14px 12px; border: 1px solid #bbb;
+      border-radius: 7px; background: #fff; box-sizing: border-box;
+    }
+    #loginForm button[type="submit"] {
+      background: #FFB81C; color: #111;
+      border: none; border-radius: 7px; font-weight: bold; font-size: 1.12em; padding: 15px 0; margin-top: 2px; margin-bottom: 2px;
+      box-shadow: 0 1.5px 8px rgba(0,0,0,0.07); cursor: pointer; transition: background 0.19s; outline: none; letter-spacing: 0.01em; width: 100%;
+    }
+    #loginForm button[type="submit"]:hover { background: #e6a600; }
+    #userInfo { text-align: center; font-size: 14px; margin-bottom: 10px; color: #333; font-weight: bold; }
+    .hide { display:none; }
+    #printOnlyContainer { display: none; }
+    @media print {
+      body > *:not(#printOnlyContainer) { display: none !important; }
+      #printOnlyContainer {
+        display: block !important;
+        background: #fff !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        box-shadow: none !important;
+        border: none !important;
+        position: static !important;
+        width: auto !important;
+        height: auto !important;
+      }
+      #printOnlyContainer .etikett {
+        margin: 0 !important;
+        page-break-before: auto !important;
+        page-break-after: auto !important;
+        width: 340px !important; height: 200px !important;
+      }
+      html, body {
+        height: auto !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        box-shadow: none !important;
+        border: none !important;
+      }
+    }
+    /* Förvaring inline radfix */
+    #forvaringRow {
+      display: flex; gap: 16px; margin-bottom: 8px; margin-top: 5px; padding-bottom: 0;
+    }
+    #forvaringRow label {
+      display: inline-flex; align-items: center; font-weight: normal; gap: 5px; margin-top: 0; margin-bottom: 0; white-space: nowrap;
+    }
+    #forvaringRow input[type="checkbox"] { margin: 0 2px 0 0; vertical-align: middle; position: relative; top: -1px; }
+    /* Koncentration knapprad fix */
+    #koncCalcRow {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 2px;
+      flex-wrap: wrap;
+    }
+    #koncCalcRow .konc-input-wrap {
+      display: flex;
+      align-items: stretch;
+      gap: 7px;
+      flex: 2 2 210px;
+      min-width: 168px;
+      max-width: 300px;
+    }
+    #koncCalcRow input[type="text"]#koncentration {
+      flex: 1 1 150px;
+      min-width: 150px !important;
+      max-width: 220px;
+      box-sizing: border-box;
+      margin: 0;
+      background: #fff;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+    }
+    #calcBtn {
+      margin-left: 0;
+      padding: 0 20px 0 20px;
+      height: 40px;
+      min-width: 40px;
+      border-radius: 6px;
+      background: #FFB81C;
+      color: #222;
+      border: 1px solid #bbb;
+      font-size: 21px;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: none;
+      transition: background 0.18s;
+      cursor: pointer;
+    }
+    #calcBtn:hover { background: #e6a600; }
+    #sigFigSelect {
+      padding: 5px; font-size: 13px; border-radius: 4px;
+      border: 1px solid #bbb; width: 65px; display:inline-block; margin-left: 2px;
+    }
+    #sigFigLabel { font-size: 12px; color:#333; margin-left:7px; font-weight:bold; }
+    #viktUnitSelect, #koncUnitSelect { width: 90px; font-size: 14px; margin-left: 6px; }
+    #viktUnitInput, #koncUnitInput { width: 65px; font-size: 14px; margin-left: 3px;}
+    .unit-inline { display:flex; align-items:center; gap:4px; }
+    #koncFormulaHint {
+      font-size: 12px;
+      color: #666;
+      margin: 2px 0 0 0;
+      font-style: italic;
+      background: #eee;
+      padding: 3px 6px 3px 6px;
+      border-radius: 6px;
+      display: none;
+      width: 100%;
+      max-width: 98%;
+      overflow-x: auto;
+      white-space: pre-wrap;
+    }
+    #koncFormulaHint.visible { display: block; }
+  </style>
+</head>
+<body>
+  <div id="loginBox">
+    <form id="loginForm">
+      <h3>Ange ditt PRID</h3>
+      <input type="text" id="username" placeholder="Ditt PRID" required>
+      <button type="submit">Fortsätt</button>
+    </form>
+  </div>
+  <div class="container" style="display:none;">
+    <header></header>
+    <div id="userInfo"></div>
+    <h2>Skapa labbetikett</h2>
+    <form id="etikettForm">
+      <label for="benamning">Benämning:</label>
+      <input type="text" id="benamning">
+      <label for="lnr">LNR-</label>
+      <input type="text" id="lnr">
+      <label for="beredning">Beredning/Version:</label>
+      <input type="text" id="beredning">
+      <label for="forvaring">Förvaring:</label>
+      <div id="forvaringRow">
+        <label><input type="checkbox" value="RT" class="forvaringCB">RT</label>
+        <label><input type="checkbox" value="Kyl" class="forvaringCB">Kyl</label>
+        <label><input type="checkbox" value="Frys" class="forvaringCB">Frys</label>
+        <label><input type="checkbox" value="Mörkt" class="forvaringCB">Mörkt</label>
+      </div>
+      <label for="hallbarhet">Hållbarhetsdatum:</label>
+      <input type="text" id="hallbarhet">
+      <label for="bkType">Ange beredningstyp:</label>
+      <select id="bkType">
+        <option value="none">Ej aktuellt</option>
+        <option value="vikt">Vikt</option>
+        <option value="koncentration">Koncentration</option>
+      </select>
+      <div id="viktRow" class="hide">
+        <label for="vikt">Vikt:</label>
+        <div class="unit-inline">
+          <input type="text" id="vikt" placeholder="Ange vikt">
+          <select id="viktUnitSelect">
+            <option value="mg" selected>mg</option>
+            <option value="g">g</option>
+            <option value="custom">Annat</option>
+          </select>
+          <input type="text" id="viktUnitInput" placeholder="Enhet" style="display:none;">
+        </div>
+      </div>
+      <div id="koncRow" class="hide">
+        <label for="koncentration">Koncentration:</label>
+        <div id="koncCalcRow">
+          <div class="konc-input-wrap">
+            <!-- ÄNDRING: placeholder är nu TOM här! -->
+            <input type="text" id="koncentration">
+            <button type="button" id="calcBtn">=</button>
+          </div>
+          <span id="sigFigLabel">Värdesiffror:</span>
+          <select id="sigFigSelect" title="Välj antal värdesiffror">
+            <option value="2">2</option>
+            <option value="3" selected>3</option>
+            <option value="4">4</option>
+            <option value="5">5</option>
+            <option value="6">6</option>
+          </select>
+          <select id="koncUnitSelect">
+            <option value="µg/ml" selected>µg/ml</option>
+            <option value="mg/ml">mg/ml</option>
+            <option value="custom">Annat</option>
+          </select>
+          <input type="text" id="koncUnitInput" placeholder="Enhet" style="display:none;">
+        </div>
+        <div id="koncFormulaHint"></div>
+      </div>
+      <div id="haltRow" class="hide">
+        <label for="halt">Halt:</label>
+        <input type="text" id="halt" placeholder="Ange halt">
+      </div>
+      <label for="datum">Datum/Sign:</label>
+      <input type="text" id="datum">
+      <button type="submit">Skapa etikett</button>
+    </form>
+    <div id="etikettBox"></div>
+    <button id="resetFormBtn" class="btn-yellow" style="width:100%;margin-top:8px;padding:9px;">Nollställ formulär</button>
+    <div class="btn-row" id="actionBtns" style="display:none;">
+      <button id="printBtn" class="btn-yellow">Skriv ut etikett</button>
+    </div>
+    <button id="logoutBtn">Logga ut</button>
+    <div class="footer">Skapat av Nicolas Martinet</div>
+  </div>
+  <div class="history" style="display:none;">
+    <h3>Dina etiketter idag</h3>
+    <input type="text" id="searchBox" placeholder="Sök efter etikett...">
+    <div id="etikettHistory"></div>
+  </div>
+  <div id="printOnlyContainer"></div>
+  <script>
+    const form = document.getElementById("etikettForm");
+    const etikettBox = document.getElementById("etikettBox");
+    const resetFormBtn = document.getElementById("resetFormBtn");
+    const actionBtns = document.getElementById("actionBtns");
+    const printBtn = document.getElementById("printBtn");
+    const historyBox = document.getElementById("etikettHistory");
+    const searchBox = document.getElementById("searchBox");
+    const loginBox = document.getElementById("loginBox");
+    const loginForm = document.getElementById("loginForm");
+    const container = document.querySelector(".container");
+    const historyDiv = document.querySelector(".history");
+    const logoutBtn = document.getElementById("logoutBtn");
+    const userInfo = document.getElementById("userInfo");
+    const bkType = document.getElementById("bkType");
+    const viktRow = document.getElementById("viktRow");
+    const koncRow = document.getElementById("koncRow");
+    const haltRow = document.getElementById("haltRow");
+    const printOnlyContainer = document.getElementById("printOnlyContainer");
+    const calcBtn = document.getElementById("calcBtn");
+    const koncentrationInput = document.getElementById("koncentration");
+    const sigFigSelect = document.getElementById("sigFigSelect");
+    const viktUnitSelect = document.getElementById("viktUnitSelect");
+    const viktUnitInput = document.getElementById("viktUnitInput");
+    const koncUnitSelect = document.getElementById("koncUnitSelect");
+    const koncUnitInput = document.getElementById("koncUnitInput");
+    const koncFormulaHint = document.getElementById("koncFormulaHint");
+    let currentUser = null;
+    let etiketter = [];
+    let koncExpr = "";
+
+    koncUnitSelect.addEventListener("change", function() {
+      if (koncUnitSelect.value === "custom") {
+        koncUnitInput.style.display = "inline-block";
+      } else {
+        koncUnitInput.style.display = "none";
+        koncUnitInput.value = "";
+      }
+      koncentrationInput.style.flex = "1";
+      koncentrationInput.style.minWidth = "150px";
+      koncentrationInput.style.maxWidth = "210px";
+      koncentrationInput.style.width = "auto";
+    });
+    viktUnitSelect.addEventListener("change", function() {
+      if (viktUnitSelect.value === "custom") {
+        viktUnitInput.style.display = "inline-block";
+      } else {
+        viktUnitInput.style.display = "none";
+        viktUnitInput.value = "";
+      }
+    });
+
+    function updateBeredningInputs() {
+      if (bkType.value === "vikt") {
+        viktRow.classList.remove("hide");
+        koncRow.classList.add("hide");
+        haltRow.classList.remove("hide");
+      } else if (bkType.value === "koncentration") {
+        viktRow.classList.add("hide");
+        koncRow.classList.remove("hide");
+        haltRow.classList.remove("hide");
+      } else {
+        viktRow.classList.add("hide");
+        koncRow.classList.add("hide");
+        haltRow.classList.add("hide");
+      }
+    }
+    bkType.addEventListener("change", updateBeredningInputs);
+    document.addEventListener("DOMContentLoaded", updateBeredningInputs);
+
+    loginForm.addEventListener("submit", function(e) {
+      e.preventDefault();
+      currentUser = document.getElementById("username").value.trim();
+      if (!currentUser) return;
+      etiketter = JSON.parse(localStorage.getItem("etiketter_" + currentUser)) || [];
+      etiketter = etiketter.reverse();
+      loginBox.style.display = "none";
+      container.style.display = "block";
+      historyDiv.style.display = "block";
+      userInfo.textContent = "Inloggad med PRID: " + currentUser;
+      renderHistory();
+      document.getElementById("benamning").focus();
+    });
+
+    logoutBtn.addEventListener("click", () => {
+      currentUser = null;
+      etiketter = [];
+      container.style.display = "none";
+      historyDiv.style.display = "none";
+      loginBox.style.display = "flex";
+      loginForm.reset();
+      userInfo.textContent = "";
+      document.getElementById("username").focus();
+    });
+
+    resetFormBtn.addEventListener("click", function() {
+      form.reset();
+      bkType.value = "none";
+      updateBeredningInputs();
+      viktUnitSelect.value = "mg";
+      viktUnitInput.style.display = "none";
+      viktUnitInput.value = "";
+      koncUnitSelect.value = "µg/ml";
+      koncUnitInput.style.display = "none";
+      koncUnitInput.value = "";
+      koncFormulaHint.textContent = "";
+      koncFormulaHint.classList.remove("visible");
+      document.getElementById("benamning").focus();
+      koncExpr = "";
+    });
+
+    calcBtn.addEventListener("click", function() {
+      let expr = koncentrationInput.value.trim();
+      if (!expr) return;
+      if (!/^[\d\.\+\-\*\/\(\)eE\s]+$/.test(expr)) {
+        alert("Endast siffror och räknesymboler tillåtna.");
+        return;
+      }
+      try {
+        let value = eval(expr);
+        let sigFig = Number(sigFigSelect.value) || 3;
+        if (!isFinite(value)) throw "resultat ej numeriskt";
+        let resultStr = value.toPrecision(sigFig);
+        koncentrationInput.value = resultStr;
+        koncExpr = expr;
+        koncFormulaHint.textContent = "Formel: " + expr;
+        koncFormulaHint.classList.add("visible");
+      } catch {
+        alert("Fel i uttrycket.");
+      }
+    });
+
+    koncentrationInput.addEventListener("input", function() {
+      koncFormulaHint.textContent = "";
+      koncFormulaHint.classList.remove("visible");
+    });
+
+    sigFigSelect.addEventListener("change", function() {
+      if (!koncExpr) return;
+      try {
+        let value = eval(koncExpr);
+        let sigFig = Number(sigFigSelect.value) || 3;
+        if (!isFinite(value)) return;
+        koncentrationInput.value = value.toPrecision(sigFig);
+        koncFormulaHint.textContent = "Formel: " + koncExpr;
+        koncFormulaHint.classList.add("visible");
+      } catch { }
+    });
+
+    form.addEventListener("submit", function(e) {
+      e.preventDefault();
+      const benamning = document.getElementById("benamning").value.trim();
+      const lnr = document.getElementById("lnr").value.trim();
+      const beredning = document.getElementById("beredning").value.trim();
+      const hallbarhet = document.getElementById("hallbarhet").value.trim();
+      const datum = document.getElementById("datum").value.trim();
+      const halt = document.getElementById("halt").value.trim();
+      let vikt = document.getElementById("vikt").value.trim();
+      let koncentration = document.getElementById("koncentration").value.trim();
+
+      let viktEnhet = viktUnitSelect.value;
+      if (viktEnhet === "custom") viktEnhet = viktUnitInput.value.trim() || "okänd enhet";
+      let koncEnhet = koncUnitSelect.value;
+      if (koncEnhet === "custom") koncEnhet = koncUnitInput.value.trim() || "okänd enhet";
+
+      const forvaring = Array.from(document.querySelectorAll('.forvaringCB:checked')).map(cb => cb.value);
+
+      let missing = [];
+      if (!benamning) missing.push("Benämning");
+      if (!lnr) missing.push("LNR");
+      if (!beredning) missing.push("Beredning/Version");
+      if (!datum) missing.push("Datum/Sign");
+      if(bkType.value === "vikt" && !vikt) missing.push("Vikt");
+      if(bkType.value === "koncentration" && !koncentration) missing.push("Koncentration");
+      if((bkType.value === "vikt" || bkType.value === "koncentration") && !halt) missing.push("Halt");
+      if (missing.length > 0) {
+        const proceed = confirm("Du har inte fyllt i: " + missing.join(", ") + ".\nVill du fortsätta ändå?");
+        if (!proceed) return;
+      }
+      const etikett = {
+        benamning: benamning || "(saknas)",
+        lnr: lnr || "-",
+        beredning: beredning || "-",
+        hallbarhet: hallbarhet || "-",
+        halt: (bkType.value !== "none") ? (halt || "-") : "",
+        vikt: bkType.value === "vikt" ? (vikt || "-") : "",
+        viktEnhet: bkType.value === "vikt" ? (viktEnhet || "-") : "",
+        koncentration: bkType.value === "koncentration" ? (koncentration || "-") : "",
+        koncEnhet: bkType.value === "koncentration" ? (koncEnhet || "-") : "",
+        datum: datum || "-",
+        skapadAv: currentUser,
+        typ: bkType.value,
+        forvaring: forvaring
+      };
+      etikettBox.innerHTML = createEtikettHTML(etikett, "etikettContent", null, false);
+      etiketter.unshift(etikett);
+      localStorage.setItem("etiketter_" + currentUser, JSON.stringify(etiketter.reverse()));
+      etiketter = etiketter.reverse();
+      renderHistory();
+      actionBtns.style.display = "flex";
+      form.reset();
+      bkType.value = "none";
+      updateBeredningInputs();
+      viktUnitSelect.value = "mg";
+      viktUnitInput.style.display = "none";
+      viktUnitInput.value = "";
+      koncUnitSelect.value = "µg/ml";
+      koncUnitInput.style.display = "none";
+      koncUnitInput.value = "";
+      koncFormulaHint.textContent = "";
+      koncFormulaHint.classList.remove("visible");
+      document.getElementById("benamning").focus();
+      koncExpr = "";
+    });
+
+    printBtn.addEventListener("click", () => {
+      const etikettContent = document.getElementById("etikettContent");
+      if (!etikettContent) {
+        alert("Du måste skapa eller markera en etikett först!");
+        return;
+      }
+      printOnlyContainer.innerHTML = etikettContent.outerHTML;
+      printOnlyContainer.style.display = "block";
+      setTimeout(() => {
+        window.print();
+        printOnlyContainer.style.display = "none";
+      }, 20);
+    });
+
+    function createEtikettHTML(data, id, index, showUser = true) {
+      let bkHtml = "";
+      if(data.typ === "vikt") {
+        bkHtml = `<p><strong>Vikt:</strong> ${data.vikt} ${data.viktEnhet}</p>`;
+      } else if(data.typ === "koncentration") {
+        bkHtml = `<p><strong>Koncentration:</strong> ${data.koncentration} ${data.koncEnhet}</p>`;
+      }
+      if(data.typ === "vikt" || data.typ === "koncentration") {
+        bkHtml += `<p><strong>Halt:</strong> ${data.halt}</p>`;
+      }
+      let forvaringHtml = "";
+      if (Array.isArray(data.forvaring) && data.forvaring.length > 0) {
+        forvaringHtml = `<p><strong>Förvaring:</strong> ${data.forvaring.join(', ')}</p>`;
+      }
+      let hallbarhetHtml = "";
+      if (data.hallbarhet && data.hallbarhet !== "-") {
+        hallbarhetHtml = `<p><strong>Hållbarhetsdatum:</strong> ${data.hallbarhet}</p>`;
+      }
+      return `
+        <div class="etikett" id="${id || ""}" data-index="${index ?? ""}">
+          <h3>${data.benamning}</h3>
+          <p><strong>LNR-</strong> ${data.lnr}</p>
+          <p><strong>Beredning/Version:</strong> ${data.bereding || data.beredning}</p>
+          ${bkHtml}
+          ${forvaringHtml}
+          ${hallbarhetHtml}
+          <p><strong>Datum/Sign:</strong> ${data.datum}</p>
+          ${showUser && data.skapadAv ? `<small>Skapad med PRID: ${data.skapadAv}</small>` : ""}
+          ${showUser ? `<button class="printHistoryBtn btn-yellow">🖨️ Skriv ut</button>` : ""}
+        </div>
+      `;
+    }
+
+    function renderHistory(filter = "") {
+      const filtered = etiketter.filter(e =>
+        e.benamning.toLowerCase().includes(filter.toLowerCase()) ||
+        e.lnr.toLowerCase().includes(filter.toLowerCase()) ||
+        e.beredning.toLowerCase().includes(filter.toLowerCase()) ||
+        e.datum.toLowerCase().includes(filter.toLowerCase())
+      );
+      historyBox.innerHTML = filtered.map((e, i) => createEtikettHTML(e, "", i, true)).join("");
+      const etikettEls = Array.from(document.querySelectorAll(".history .etikett"));
+      etikettEls.forEach((el, i) => {
+        el.addEventListener("click", () => {
+          etikettEls.forEach(e => e.classList.remove("selected"));
+          el.classList.add("selected");
+          const etikett = filtered[i];
+          document.getElementById("benamning").value = etikett.benamning === "(saknas)" ? "" : etikett.benamning;
+          document.getElementById("lnr").value = etikett.lnr === "-" ? "" : etikett.lnr;
+          document.getElementById("beredning").value = etikett.beredning === "-" ? "" : etikett.beredning;
+          document.getElementById("hallbarhet").value = etikett.hallbarhet === "-" ? "" : etikett.hallbarhet;
+          document.getElementById("datum").value = etikett.datum === "-" ? "" : etikett.datum;
+          bkType.value = etikett.typ || "none";
+          updateBeredningInputs();
+          document.getElementById("vikt").value = etikett.vikt === "-" ? "" : (etikett.vikt || "");
+          document.getElementById("koncentration").value = etikett.koncentration === "-" ? "" : (etikett.koncentration || "");
+          document.getElementById("halt").value = etikett.halt === "-" ? "" : (etikett.halt || "");
+          viktUnitSelect.value = etikett.viktEnhet && (etikett.viktEnhet === "mg" || etikett.viktEnhet === "g") ? etikett.viktEnhet : (etikett.viktEnhet ? "custom" : "mg");
+          viktUnitInput.style.display = (viktUnitSelect.value === "custom") ? "inline-block" : "none";
+          viktUnitInput.value = viktUnitSelect.value === "custom" ? etikett.viktEnhet : "";
+          koncUnitSelect.value = etikett.koncEnhet && (etikett.koncEnhet === "µg/ml" || etikett.koncEnhet === "mg/ml") ? etikett.koncEnhet : (etikett.koncEnhet ? "custom" : "µg/ml");
+          koncUnitInput.style.display = (koncUnitSelect.value === "custom") ? "inline-block" : "none";
+          koncUnitInput.value = koncUnitSelect.value === "custom" ? etikett.koncEnhet : "";
+          document.querySelectorAll('.forvaringCB').forEach(cb => {
+            cb.checked = Array.isArray(etikett.forvaring) && etikett.forvaring.includes(cb.value);
+          });
+          document.getElementById("benamning").focus();
+          koncFormulaHint.textContent = "";
+          koncFormulaHint.classList.remove("visible");
+          koncExpr = "";
+        });
+      });
+      const printBtns = document.querySelectorAll(".printHistoryBtn");
+      filtered.forEach((etikett, i) => {
+        printBtns[i].addEventListener("click", (e) => {
+          e.stopPropagation();
+          const etikettHTML = createEtikettHTML(etikett, "etikettContent", null, false);
+          printOnlyContainer.innerHTML = etikettHTML;
+          printOnlyContainer.style.display = "block";
+          setTimeout(() => {
+            window.print();
+            printOnlyContainer.style.display = "none";
+          }, 20);
+        });
+      });
+    }
+    searchBox.addEventListener("input", () => {
+      renderHistory(searchBox.value);
+    });
+  </script>
+</body>
+</html>
