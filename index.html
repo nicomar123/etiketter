@@ -1,76 +1,271 @@
 <!DOCTYPE html>
 <html lang="sv">
+
 <head>
   <meta charset="UTF-8">
   <title>Labbetikett Generator</title>
   <style>
-    body { font-family: Arial, sans-serif; background: #f4f4f4; display: flex; justify-content: center; align-items: flex-start; padding: 20px; min-height: 100vh; gap: 20px; }
-    .container, .history { background: white; padding: 20px 30px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
-    .container { width: 380px; }
-    .history { flex: 1; max-height: 90vh; overflow-y: auto; }
-    h2, h3 { text-align: center; }
-    label { display: block; margin-top: 15px; font-weight: bold; }
-    input, select { width: 100%; padding: 8px; margin-top: 5px; border: 1px solid #ccc; border-radius: 4px; font-size: 16px; }
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f4f4;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 20px;
+      min-height: 100vh;
+      gap: 20px;
+    }
+
+    .container,
+    .history {
+      background: white;
+      padding: 20px 30px;
+      border-radius: 8px;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    .container {
+      width: 380px;
+    }
+
+    .history {
+      flex: 1;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    h2,
+    h3 {
+      text-align: center;
+    }
+
+    label {
+      display: block;
+      margin-top: 15px;
+      font-weight: bold;
+    }
+
+    input,
+    select {
+      width: 100%;
+      padding: 8px;
+      margin-top: 5px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      font-size: 16px;
+    }
+
     button {
-      margin-top: 20px; width: 100%; padding: 10px;
-      background: #7C2674; color: white; border: none;
-      border-radius: 4px; cursor: pointer; font-weight: bold;
+      margin-top: 20px;
+      width: 100%;
+      padding: 10px;
+      background: #7C2674;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: bold;
     }
-    button:hover { background: #5a1b56; }
-    button[type="submit"] { background: #FFB81C; color: black; }
-    button[type="submit"]:hover { background: #e6a600; }
-    .btn-yellow, #resetFormBtn {
-      background: #FFB81C; color: black;
-      border: none; font-weight: bold; border-radius: 4px;
-      box-shadow: none; transition: background 0.19s; letter-spacing: 0.01em;
+
+    button:hover {
+      background: #5a1b56;
     }
-    .btn-yellow:hover, #resetFormBtn:hover { background: #e6a600; }
-    #logoutBtn { background: #7C2674; }
-    #logoutBtn:hover { background: #5a1b56; }
+
+    button[type="submit"] {
+      background: #FFB81C;
+      color: black;
+    }
+
+    button[type="submit"]:hover {
+      background: #e6a600;
+    }
+
+    .btn-yellow,
+    #resetFormBtn {
+      background: #FFB81C;
+      color: black;
+      border: none;
+      font-weight: bold;
+      border-radius: 4px;
+      box-shadow: none;
+      transition: background 0.19s;
+      letter-spacing: 0.01em;
+    }
+
+    .btn-yellow:hover,
+    #resetFormBtn:hover {
+      background: #e6a600;
+    }
+
+    #logoutBtn {
+      background: #7C2674;
+    }
+
+    #logoutBtn:hover {
+      background: #5a1b56;
+    }
+
     .etikett {
-      margin: 20px auto; padding: 15px; border: 2px solid black; border-radius: 8px;
-      background: #fff; font-size: 14px; width: 340px; height: 200px;
-      display: flex; flex-direction: column; justify-content: flex-start;
-      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      margin: 20px auto;
+      padding: 15px;
+      border: 2px solid black;
+      border-radius: 8px;
+      background: #fff;
+      font-size: 14px;
+      width: 340px;
+      height: 200px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
     }
-    .etikett h3 { text-align: center; font-size: 18px; margin: 5px 0; border-bottom: 1px solid black; padding-bottom: 4px; }
-    .etikett p { margin: 4px 0; font-size: 13px; }
-    .etikett small { display: block; text-align: right; font-size: 11px; color: #555; margin-top: auto; }
-    .etikett.selected { border: 2px solid #0078d7; background: #e6f0ff; }
-    .btn-row { display: flex; gap: 10px; }
-    .btn-row button { flex: 1; }
-    .history .etikett { font-size: 12px; cursor: pointer; }
+
+    .etikett h3 {
+      text-align: center;
+      font-size: 18px;
+      margin: 5px 0;
+      border-bottom: 1px solid black;
+      padding-bottom: 4px;
+    }
+
+    .etikett p {
+      margin: 4px 0;
+      font-size: 13px;
+    }
+
+    .etikett small {
+      display: block;
+      text-align: right;
+      font-size: 11px;
+      color: #555;
+      margin-top: auto;
+    }
+
+    .etikett.selected {
+      border: 2px solid #0078d7;
+      background: #e6f0ff;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn-row button {
+      flex: 1;
+    }
+
+    .history .etikett {
+      font-size: 12px;
+      cursor: pointer;
+    }
+
     .history .etikett button {
-      margin-top: 10px; padding: 5px; font-size: 12px; width: auto;
+      margin-top: 10px;
+      padding: 5px;
+      font-size: 12px;
+      width: auto;
     }
-    .footer { margin-top: 30px; text-align: center; font-size: 12px; color: gray; }
-    #searchBox { width: 100%; padding: 8px; margin-bottom: 15px; border: 1px solid #aaa; border-radius: 4px; }
+
+    .footer {
+      margin-top: 30px;
+      text-align: center;
+      font-size: 12px;
+      color: gray;
+    }
+
+    #searchBox {
+      width: 100%;
+      padding: 8px;
+      margin-bottom: 15px;
+      border: 1px solid #aaa;
+      border-radius: 4px;
+    }
+
     #loginBox {
-      position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
-      background: rgba(0,0,0,0.5); display: flex; align-items: center;
-      justify-content: center; z-index: 1000;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: rgba(0, 0, 0, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
     }
+
     #loginForm {
-      background: white; padding: 32px 24px 32px 24px; border-radius: 12px;
-      box-shadow: 0 4px 22px rgba(0,0,0,0.16); width: 370px; text-align: center;
-      display: flex; flex-direction: column;
+      background: white;
+      padding: 32px 24px 32px 24px;
+      border-radius: 12px;
+      box-shadow: 0 4px 22px rgba(0, 0, 0, 0.16);
+      width: 370px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
     }
-    #loginForm h3 { font-size: 1.5em; font-weight: bold; margin-bottom: 24px; margin-top: 0; }
+
+    #loginForm h3 {
+      font-size: 1.5em;
+      font-weight: bold;
+      margin-bottom: 24px;
+      margin-top: 0;
+    }
+
     #loginForm input[type="text"] {
-      font-size: 1.1em; margin-bottom: 24px; padding: 14px 12px; border: 1px solid #bbb;
-      border-radius: 7px; background: #fff; box-sizing: border-box;
+      font-size: 1.1em;
+      margin-bottom: 24px;
+      padding: 14px 12px;
+      border: 1px solid #bbb;
+      border-radius: 7px;
+      background: #fff;
+      box-sizing: border-box;
     }
+
     #loginForm button[type="submit"] {
-      background: #FFB81C; color: #111;
-      border: none; border-radius: 7px; font-weight: bold; font-size: 1.12em; padding: 15px 0; margin-top: 2px; margin-bottom: 2px;
-      box-shadow: 0 1.5px 8px rgba(0,0,0,0.07); cursor: pointer; transition: background 0.19s; outline: none; letter-spacing: 0.01em; width: 100%;
+      background: #FFB81C;
+      color: #111;
+      border: none;
+      border-radius: 7px;
+      font-weight: bold;
+      font-size: 1.12em;
+      padding: 15px 0;
+      margin-top: 2px;
+      margin-bottom: 2px;
+      box-shadow: 0 1.5px 8px rgba(0, 0, 0, 0.07);
+      cursor: pointer;
+      transition: background 0.19s;
+      outline: none;
+      letter-spacing: 0.01em;
+      width: 100%;
     }
-    #loginForm button[type="submit"]:hover { background: #e6a600; }
-    #userInfo { text-align: center; font-size: 14px; margin-bottom: 10px; color: #333; font-weight: bold; }
-    .hide { display:none; }
-    #printOnlyContainer { display: none; }
+
+    #loginForm button[type="submit"]:hover {
+      background: #e6a600;
+    }
+
+    #userInfo {
+      text-align: center;
+      font-size: 14px;
+      margin-bottom: 10px;
+      color: #333;
+      font-weight: bold;
+    }
+
+    .hide {
+      display: none;
+    }
+
+    #printOnlyContainer {
+      display: none;
+    }
+
     @media print {
-      body > *:not(#printOnlyContainer) { display: none !important; }
+      body>*:not(#printOnlyContainer) {
+        display: none !important;
+      }
+
       #printOnlyContainer {
         display: block !important;
         background: #fff !important;
@@ -82,13 +277,17 @@
         width: auto !important;
         height: auto !important;
       }
+
       #printOnlyContainer .etikett {
         margin: 0 !important;
         page-break-before: auto !important;
         page-break-after: auto !important;
-        width: 340px !important; height: 200px !important;
+        width: 340px !important;
+        height: 200px !important;
       }
-      html, body {
+
+      html,
+      body {
         height: auto !important;
         margin: 0 !important;
         padding: 0 !important;
@@ -96,14 +295,33 @@
         border: none !important;
       }
     }
+
     /* Förvaring inline radfix */
     #forvaringRow {
-      display: flex; gap: 16px; margin-bottom: 8px; margin-top: 5px; padding-bottom: 0;
+      display: flex;
+      gap: 16px;
+      margin-bottom: 8px;
+      margin-top: 5px;
+      padding-bottom: 0;
     }
+
     #forvaringRow label {
-      display: inline-flex; align-items: center; font-weight: normal; gap: 5px; margin-top: 0; margin-bottom: 0; white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      font-weight: normal;
+      gap: 5px;
+      margin-top: 0;
+      margin-bottom: 0;
+      white-space: nowrap;
     }
-    #forvaringRow input[type="checkbox"] { margin: 0 2px 0 0; vertical-align: middle; position: relative; top: -1px; }
+
+    #forvaringRow input[type="checkbox"] {
+      margin: 0 2px 0 0;
+      vertical-align: middle;
+      position: relative;
+      top: -1px;
+    }
+
     /* Koncentration knapprad fix */
     #koncCalcRow {
       display: flex;
@@ -112,6 +330,7 @@
       margin-bottom: 2px;
       flex-wrap: wrap;
     }
+
     #koncCalcRow .konc-input-wrap {
       display: flex;
       align-items: stretch;
@@ -120,6 +339,7 @@
       min-width: 168px;
       max-width: 300px;
     }
+
     #koncCalcRow input[type="text"]#koncentration {
       flex: 1 1 150px;
       min-width: 150px !important;
@@ -130,6 +350,7 @@
       border-radius: 6px;
       border: 1px solid #ccc;
     }
+
     #calcBtn {
       margin-left: 0;
       padding: 0 20px 0 20px;
@@ -148,15 +369,48 @@
       transition: background 0.18s;
       cursor: pointer;
     }
-    #calcBtn:hover { background: #e6a600; }
-    #sigFigSelect {
-      padding: 5px; font-size: 13px; border-radius: 4px;
-      border: 1px solid #bbb; width: 65px; display:inline-block; margin-left: 2px;
+
+    #calcBtn:hover {
+      background: #e6a600;
     }
-    #sigFigLabel { font-size: 12px; color:#333; margin-left:7px; font-weight:bold; }
-    #viktUnitSelect, #koncUnitSelect { width: 90px; font-size: 14px; margin-left: 6px; }
-    #viktUnitInput, #koncUnitInput { width: 65px; font-size: 14px; margin-left: 3px;}
-    .unit-inline { display:flex; align-items:center; gap:4px; }
+
+    #sigFigSelect {
+      padding: 5px;
+      font-size: 13px;
+      border-radius: 4px;
+      border: 1px solid #bbb;
+      width: 65px;
+      display: inline-block;
+      margin-left: 2px;
+    }
+
+    #sigFigLabel {
+      font-size: 12px;
+      color: #333;
+      margin-left: 7px;
+      font-weight: bold;
+    }
+
+    #viktUnitSelect,
+    #koncUnitSelect {
+      width: 90px;
+      font-size: 14px;
+      margin-left: 6px;
+    }
+
+    #viktUnitInput,
+    #koncUnitInput {
+      width: 65px;
+      font-size: 14px;
+      margin-left: 3px;
+    }
+
+    .unit-inline {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
     #koncFormulaHint {
       font-size: 12px;
       color: #666;
@@ -171,9 +425,13 @@
       overflow-x: auto;
       white-space: pre-wrap;
     }
-    #koncFormulaHint.visible { display: block; }
+
+    #koncFormulaHint.visible {
+      display: block;
+    }
   </style>
 </head>
+
 <body>
   <div id="loginBox">
     <form id="loginForm">
@@ -254,7 +512,8 @@
       <button type="submit">Skapa etikett</button>
     </form>
     <div id="etikettBox"></div>
-    <button id="resetFormBtn" class="btn-yellow" style="width:100%;margin-top:8px;padding:9px;">Nollställ formulär</button>
+    <button id="resetFormBtn" class="btn-yellow" style="width:100%;margin-top:8px;padding:9px;">Nollställ
+      formulär</button>
     <div class="btn-row" id="actionBtns" style="display:none;">
       <button id="printBtn" class="btn-yellow">Skriv ut etikett</button>
     </div>
@@ -298,7 +557,7 @@
     let etiketter = [];
     let koncExpr = "";
 
-    koncUnitSelect.addEventListener("change", function() {
+    koncUnitSelect.addEventListener("change", function () {
       if (koncUnitSelect.value === "custom") {
         koncUnitInput.style.display = "inline-block";
       } else {
@@ -310,7 +569,7 @@
       koncentrationInput.style.maxWidth = "210px";
       koncentrationInput.style.width = "auto";
     });
-    viktUnitSelect.addEventListener("change", function() {
+    viktUnitSelect.addEventListener("change", function () {
       if (viktUnitSelect.value === "custom") {
         viktUnitInput.style.display = "inline-block";
       } else {
@@ -337,7 +596,7 @@
     bkType.addEventListener("change", updateBeredningInputs);
     document.addEventListener("DOMContentLoaded", updateBeredningInputs);
 
-    loginForm.addEventListener("submit", function(e) {
+    loginForm.addEventListener("submit", function (e) {
       e.preventDefault();
       currentUser = document.getElementById("username").value.trim();
       if (!currentUser) return;
@@ -362,7 +621,7 @@
       document.getElementById("username").focus();
     });
 
-    resetFormBtn.addEventListener("click", function() {
+    resetFormBtn.addEventListener("click", function () {
       form.reset();
       bkType.value = "none";
       updateBeredningInputs();
@@ -378,7 +637,7 @@
       koncExpr = "";
     });
 
-    calcBtn.addEventListener("click", function() {
+    calcBtn.addEventListener("click", function () {
       let expr = koncentrationInput.value.trim();
       if (!expr) return;
       if (!/^[\d\.\+\-\*\/\(\)eE\s]+$/.test(expr)) {
@@ -399,12 +658,12 @@
       }
     });
 
-    koncentrationInput.addEventListener("input", function() {
+    koncentrationInput.addEventListener("input", function () {
       koncFormulaHint.textContent = "";
       koncFormulaHint.classList.remove("visible");
     });
 
-    sigFigSelect.addEventListener("change", function() {
+    sigFigSelect.addEventListener("change", function () {
       if (!koncExpr) return;
       try {
         let value = eval(koncExpr);
@@ -416,7 +675,7 @@
       } catch { }
     });
 
-    form.addEventListener("submit", function(e) {
+    form.addEventListener("submit", function (e) {
       e.preventDefault();
       const benamning = document.getElementById("benamning").value.trim();
       const lnr = document.getElementById("lnr").value.trim();
@@ -439,9 +698,9 @@
       if (!lnr) missing.push("LNR");
       if (!beredning) missing.push("Beredning/Version");
       if (!datum) missing.push("Datum/Sign");
-      if(bkType.value === "vikt" && !vikt) missing.push("Vikt");
-      if(bkType.value === "koncentration" && !koncentration) missing.push("Koncentration");
-      if((bkType.value === "vikt" || bkType.value === "koncentration") && !halt) missing.push("Halt");
+      if (bkType.value === "vikt" && !vikt) missing.push("Vikt");
+      if (bkType.value === "koncentration" && !koncentration) missing.push("Koncentration");
+      if ((bkType.value === "vikt" || bkType.value === "koncentration") && !halt) missing.push("Halt");
       if (missing.length > 0) {
         const proceed = confirm("Du har inte fyllt i: " + missing.join(", ") + ".\nVill du fortsätta ändå?");
         if (!proceed) return;
@@ -498,12 +757,12 @@
 
     function createEtikettHTML(data, id, index, showUser = true) {
       let bkHtml = "";
-      if(data.typ === "vikt") {
+      if (data.typ === "vikt") {
         bkHtml = `<p><strong>Vikt:</strong> ${data.vikt} ${data.viktEnhet}</p>`;
-      } else if(data.typ === "koncentration") {
+      } else if (data.typ === "koncentration") {
         bkHtml = `<p><strong>Koncentration:</strong> ${data.koncentration} ${data.koncEnhet}</p>`;
       }
-      if(data.typ === "vikt" || data.typ === "koncentration") {
+      if (data.typ === "vikt" || data.typ === "koncentration") {
         bkHtml += `<p><strong>Halt:</strong> ${data.halt}</p>`;
       }
       let forvaringHtml = "";
@@ -587,4 +846,5 @@
     });
   </script>
 </body>
+
 </html>
